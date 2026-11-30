@@ -1,0 +1,68 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Mnemo.Entities;
+using Mnemo.Infrastructure.Queries;
+using Mnemo.Shared.Extensions;
+
+namespace Mnemo.Services.RepetitionService.Providers.DistractorProviders
+{
+    public class PrefixDistractorProvider : IDistractorProvider
+    {
+        private GlossaryEntryQueries _vocabularyQueries;
+
+        public PrefixDistractorProvider(GlossaryEntryQueries vocabularyQueries)
+        {
+            _vocabularyQueries = vocabularyQueries;
+        }
+
+
+        public async Task<List<string>> GetDistractorsAsync(bool isForward, GlossaryEntry baseEntry, int take)
+        {
+            var query = _vocabularyQueries
+                    .GetByOwnerIdQuery(baseEntry.OwnerId);
+
+            if (isForward)
+            {
+                string prefix = GetPrefix(baseEntry.Translations[0], 2);
+
+                if (string.IsNullOrWhiteSpace(prefix))
+                    return [];
+
+                query = query.Where(e => e.Translations[0].StartsWith(prefix)
+                                         && !e.Foreign.Equals(baseEntry.Foreign));
+            }
+            else
+            {
+                string prefix = GetPrefix(baseEntry.Foreign, 2);
+
+                if (string.IsNullOrWhiteSpace(prefix))
+                    return [];
+
+                query = query.Where(e => e.Foreign.StartsWith(prefix)
+                                         && !e.Foreign.Equals(baseEntry.Foreign));
+            }
+
+            var entries = await query
+                .TakeInRandomOrder(take)
+                .ToListAsync();
+
+            var result = new List<string>();
+            foreach (var entry in entries)
+            {
+                string distractor = isForward ? entry.Translations[0] : entry.Foreign;
+                if (!result.Contains(distractor))
+                    result.Add(distractor);
+            }
+
+            return result;
+        }
+
+        private string GetPrefix(string str, int prefixLength)
+        {
+            str = str.Trim();
+
+            if (string.IsNullOrEmpty(str)) return string.Empty;
+            int len = Math.Min(prefixLength, str.Length);
+            return str.Substring(0, len);
+        }
+    }
+}

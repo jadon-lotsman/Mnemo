@@ -20,78 +20,31 @@ namespace Mnemo.Controllers
     public class RepetitionController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly TaskQueries _taskQueries;
-        private readonly RepetitionTaskService _taskService;
-        private readonly StateManagementService _stateService;
+        private readonly RepetitionOrchestatorService _repetitionService;
 
 
-        public RepetitionController(IMapper mapper, TaskQueries sessionQueries, RepetitionTaskService taskService, StateManagementService stateService)
+        public RepetitionController(IMapper mapper, RepetitionOrchestatorService repetitionService)
         {
             _mapper = mapper;
-            _taskQueries = sessionQueries;
-            _taskService = taskService;
-            _stateService = stateService;
+            _repetitionService = repetitionService;
         }
 
         private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
 
 
 
-        [HttpGet]
-        public async Task<IActionResult> ExistsRepetitionStatus()
-        {
-            var result = await _taskService.ExistsRepetitionAsync(UserId);
-
-            if (!result.IsSuccess)
-            {
-                return result.ErrorCode switch
-                {
-                    ErrorCode.UserNotFound => NotFound(new { message = result.ErrorMessage }),
-                    _ => StatusCode(500, new { message = result.ErrorMessage })
-                };
-            }
-
-            return Ok(new { inProcess = result.Value });
-        }
-
         [HttpPost]
-        public async Task<IActionResult> StartRepetitionSession([FromQuery] string mode)
+        public async Task<IActionResult> GenerateTasks()
         {
-            var result = await _taskService.StartRepetitionAsync(UserId, mode);
-            return result.ToActionResult<List<RepetitionTask>, List<TaskResponse>>(_mapper, StatusCodes.Status201Created);
-        }
-
-        [HttpDelete]
-        public async Task<IActionResult> FinishRepetitionSession()
-        {
-            var result = await _taskService.FinishRepetitionAsync(UserId);
+            var result = await _repetitionService.CreateTasksAsync(UserId);
             return result.ToActionResult();
         }
 
-
-
-        [HttpGet("states/")]
-        public async Task<IActionResult> GetRepetitionSchedule()
+        [HttpDelete]
+        public async Task<IActionResult> AcceptTask([FromBody] AcceptTaskRequest request)
         {
-            var days = await _stateService.GetRepetitionScheduleAsync(UserId);
-            return Ok(days);
-        }
-
-
-
-        [HttpGet("tasks")]
-        public async Task<IActionResult> GetAllTasks()
-        {
-            var tasks = await _taskQueries.GetByUserIdQuery(UserId).ToListAsync();
-            var tasksResponse = _mapper.Map<List<TaskResponse>>(tasks);
-            return Ok(tasksResponse);
-        }
-
-        [HttpPost("tasks/{id:int}")]
-        public async Task<IActionResult> SubmitTaskAnswer(int id, [FromBody] SubmitTaskRequest request)
-        {
-            var result = await _taskService.SubmitRepetitionTaskAnswerAsync(UserId, id, request.UserAnswer, TimeSpan.FromMilliseconds(request.ElapsedTimeMilliseconds));
-            return result.ToActionResult<RepetitionTask, TaskResponse>(_mapper);
+            var result = await _repetitionService.AcceptTaskAsync(UserId, request);
+            return result.ToActionResult();
         }
     }
 }

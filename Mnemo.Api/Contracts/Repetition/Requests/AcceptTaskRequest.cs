@@ -1,4 +1,5 @@
 ﻿using Mnemo.Services.RepetitionService.TaskObjects.TaskTypes;
+using Mnemo.Services.RepetitionServices.TaskObjects;
 using System.Text.Json.Serialization;
 
 namespace Mnemo.Contracts.Repetition.Requests
@@ -9,15 +10,13 @@ namespace Mnemo.Contracts.Repetition.Requests
     [JsonDerivedType(typeof(AcceptSingleChoiceTaskRequest), "single_choice")]
     public abstract class AcceptTaskRequest
     {
-        public Guid Nonce { get; set; }
-        public Guid EntryId { get; set; }
-        public long IssuedAt { get; set; }
+        public TaskPayload Payload { get; set; }
         public required string Signature { get; set; }
     }
 
     public class AcceptFlashcardTaskRequest : AcceptTaskRequest
     {
-        public int QualityRate { get; set; }
+        public required int QualityRate { get; set; }
     }
 
     public class AcceptTextInputTaskRequest : AcceptTaskRequest
@@ -27,6 +26,6 @@ namespace Mnemo.Contracts.Repetition.Requests
 
     public class AcceptSingleChoiceTaskRequest : AcceptTaskRequest
     {
-        public int AnswerIndex { get; set; }
+        public required int OptionIndex { get; set; }
     }
 }

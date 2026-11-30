@@ -4,7 +4,7 @@ using Mnemo.Contracts.Repetition;
 using Mnemo.Entities;
 using Mnemo.Infrastructure;
 using Mnemo.Infrastructure.Queries;
-using Mnemo.Services.RepetitionService;
+using Mnemo.Services.Options;
 using Mnemo.Shared.Extensions;
 using System.Diagnostics;
 
@@ -12,7 +12,7 @@ namespace Mnemo.Services.EntityManagementServices
 {
     public class StateManagementService
     {
-        private readonly IOptions<SM2Options> _sm2;
+        private readonly IOptions<SchedulerOptions> _sm2;
         private readonly IOptions<RepetitionOptions> _options;
         private readonly ILogger<StateManagementService> _logger;
 
@@ -21,7 +21,7 @@ namespace Mnemo.Services.EntityManagementServices
 
 
         public StateManagementService(
-            IOptions<SM2Options> sm2,
+            IOptions<SchedulerOptions> sm2,
             IOptions<RepetitionOptions> options,
             ILogger<StateManagementService> logger,
             AppDbContext context,
@@ -36,30 +36,34 @@ namespace Mnemo.Services.EntityManagementServices
 
 
 
-        public async Task<List<RepetitionDateResponse>> GetRepetitionScheduleAsync(int userId)
+        //public async Task<List<RepetitionDateResponse>> GetRepetitionScheduleAsync(int userId)
+        //{
+        //    var dateToday = DateOnly.FromDateTime(DateTime.UtcNow);
+        //    int daysUntilNext = DateTime.UtcNow.DaysUntilNext(DayOfWeek.Monday);
+
+        //    var states = _stateQueries
+        //        .GetByUserIdQuery(userId)
+        //        .Include(s => s.Entry);
+
+        //    var grouped = states
+        //        .Where(s => s.NextRepetitionAt <= dateToday.AddDays(7 + daysUntilNext))
+        //        .GroupBy(s => s.NextRepetitionAt)
+        //        .Select(d => new RepetitionDateResponse
+        //        {
+        //            Date = d.Key,
+        //            IsImportantDay = d.Count() > _options.Value.RepetitionTaskCount,
+        //            Foreigns = d.Select(s => s.Entry.Foreign).ToArray()
+        //        })
+        //        .OrderBy(d => d.Date)
+        //        .ToList();
+
+        //    return grouped;
+        //}
+
+        public async Task CreateOrUpdateStateAsync(int userId, Guid entryId, int quality)
         {
-            var dateToday = DateOnly.FromDateTime(DateTime.UtcNow);
-            int daysUntilNext = DateTime.UtcNow.DaysUntilNext(DayOfWeek.Monday);
 
-            var states = _stateQueries
-                .GetByUserIdQuery(userId)
-                .Include(s => s.Entry);
-
-            var grouped = states
-                .Where(s => s.NextRepetitionAt <= dateToday.AddDays(7 + daysUntilNext))
-                .GroupBy(s => s.NextRepetitionAt)
-                .Select(d => new RepetitionDateResponse
-                {
-                    Date = d.Key,
-                    IsImportantDay = d.Count() > _options.Value.RepetitionTaskCount,
-                    Foreigns = d.Select(s => s.Entry.Foreign).ToArray()
-                })
-                .OrderBy(d => d.Date)
-                .ToList();
-
-            return grouped;
         }
-
 
         public async Task RecordQualityRepetitionStateAsync(int userId, Dictionary<Guid, double> entryIdToQuality)
         {

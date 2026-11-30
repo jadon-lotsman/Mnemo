@@ -12,7 +12,7 @@ using Mnemo.Infrastructure;
 using Mnemo.Infrastructure.Queries;
 using Mnemo.Infrastructure.RequestResults;
 using Mnemo.Infrastructure.RequestResults.ErrorCodes;
-using Mnemo.Services.RepetitionService;
+using Mnemo.Services.Options;
 using Mnemo.Shared;
 using Mnemo.Shared.Enums;
 using Mnemo.Shared.Extensions;
@@ -27,7 +27,7 @@ namespace Mnemo.Services.EntityManagementServices
         private readonly IValidator<CreateEntryRequest> _createValidator;
         private readonly IValidator<PatchEntryRequest> _patchValidator;
         private readonly IMapper _mapper;
-        private readonly IOptions<SM2Options> _sm2;
+        private readonly IOptions<SchedulerOptions> _sm2;
         private readonly AppDbContext _context;
         private readonly UserQueries _accountQueries;
         private readonly GlossaryQueries _glossaryQueries;
@@ -40,7 +40,7 @@ namespace Mnemo.Services.EntityManagementServices
             IValidator<CreateEntryRequest> createValidator,
             IValidator<PatchEntryRequest> patchValidator,
             IMapper mapper,
-            IOptions<SM2Options> sm2,
+            IOptions<SchedulerOptions> sm2,
             AppDbContext context,
             UserQueries accountQueries,
             GlossaryQueries vocabularyQueries,

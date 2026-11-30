@@ -11,7 +11,6 @@ namespace Mnemo.Infrastructure
         public DbSet<GlossaryEntry> GlossaryEntries { get; set; }
         public DbSet<GlossaryLink> GlossaryLinks { get; set; }
         public DbSet<RepetitionState> RepetitionStates { get; set; }
-        public DbSet<RepetitionTask> RepetitionTasks { get; set; }
         public DbSet<User> Users { get; set; }
 
 
@@ -33,7 +32,6 @@ namespace Mnemo.Infrastructure
             modelBuilder.ApplyConfiguration(new GlossaryLinkConfiguration());
             
             modelBuilder.ApplyConfiguration(new RepetitionStateConfiguration());
-            modelBuilder.ApplyConfiguration(new RepetitionTaskConfiguration());
 
             modelBuilder.ApplyConfiguration(new UserConfiguration());
         }

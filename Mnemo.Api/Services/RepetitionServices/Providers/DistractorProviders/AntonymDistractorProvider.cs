@@ -1,0 +1,28 @@
+﻿using Mnemo.Entities;
+
+namespace Mnemo.Services.RepetitionService.Providers.DistractorProviders
+{
+    public class AntonymDistractorProvider : IDistractorProvider
+    {
+        public AntonymDistractorProvider()
+        {
+        }
+
+
+        public async Task<List<string>> GetDistractorsAsync(bool isForward, GlossaryEntry baseEntry, int take)
+        {
+            if (isForward)
+                return [];
+
+            if (!baseEntry.Antonyms.Any())
+                return [];
+
+            var result = baseEntry.Antonyms
+                .OrderBy(x => Random.Shared.Next())
+                .Take(take)
+                .ToList();
+
+            return result;
+        }
+    }
+}
