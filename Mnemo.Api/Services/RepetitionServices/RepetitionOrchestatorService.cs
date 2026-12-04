@@ -88,11 +88,11 @@ namespace Mnemo.Services.RepetitionService
                 return RequestResult<bool>.Failure(ErrorCode.EntryNotFound);
             }
 
-            var validationResult = await _acceptValidator.ValidateAsync(request);
-            if (!validationResult.IsValid)
+            var validation = await _acceptValidator.ValidateAsync(request);
+            if (!validation.IsValid)
             {
-                var messages = string.Join("; ", validationResult.Errors.Select(e => e.ErrorMessage));
-                _logger.LogWarning("AcceptTaskRequest (EntryId:{EntryId}) is not valid: {messages}", entry.Id, messages);
+                var messages = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage));
+                _logger.LogWarning("{RequestTypeName} (EntryId:{EntryId}) is not valid: {messages}", request.GetType().Name, entry.Id, messages);
                 return RequestResult<bool>.Failure(ErrorCode.InvalidData);
             }
 

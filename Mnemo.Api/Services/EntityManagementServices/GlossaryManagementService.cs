@@ -228,16 +228,14 @@ namespace Mnemo.Services.EntityManagementServices
             }
 
             var validationRequest = await _createGlosssaryValidator.ValidateAsync(request);
-
             if (!validationRequest.IsValid)
             {
                 var messages = string.Join("; ", validationRequest.Errors.Select(e => e.ErrorMessage));
-                _logger.LogWarning("CreateGlossaryRequest (UserId:{UserId}) is not valid: {messages}", userId, messages);
+                _logger.LogWarning("{RequestTypeName} (UserId:{UserId}) is not valid: {messages}", request.GetType().Name, userId, messages);
                 return RequestResult<Glossary>.Failure(ErrorCode.InvalidData, string.Join("; ", messages));
             }
 
             var validation = await _createEntryValidator.ValidateBatchAsync(request.Entries!, _logger);
-
             if (!validation.HasAnySuccess)
             {
                 var messages = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage));

@@ -313,11 +313,11 @@ namespace Mnemo.Services.EntityManagementServices
                 return RequestResult<GlossaryEntry>.Failure(ErrorCode.GlossaryNotFound);
             }
 
-            var validationResult = await _patchValidator.ValidateAsync(request);
-            if (!validationResult.IsValid)
+            var validation = await _patchValidator.ValidateAsync(request);
+            if (!validation.IsValid)
             {
-                var messages = string.Join("; ", validationResult.Errors.Select(e => e.ErrorMessage));
-                _logger.LogWarning("PatchEntryRequest (EntryId:{EntryId}) is not valid: {messages}", entryId, messages);
+                var messages = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage));
+                _logger.LogWarning("{RequestTypeName} (EntryId:{EntryId}) is not valid: {messages}", request.GetType().Name, entryId, messages);
                 return RequestResult<GlossaryEntry>.Failure(ErrorCode.InvalidData, string.Join("; ", messages));
             }
 
