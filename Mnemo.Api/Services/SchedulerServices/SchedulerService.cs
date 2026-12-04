@@ -63,7 +63,7 @@ namespace Mnemo.Services.SchedulerServices
 
         public async Task<RequestResult<bool>> CreateOrUpdateStateAsync(int userId, Guid entryId, double quality)
         {
-            _logger.LogInformation("Creation or updating state parameters for entry (EntryId:{EntryId}) from user (UserId:{UserId})", entryId, userId);
+            _logger.LogInformation("Creation or updating state for entry (EntryId:{EntryId}) from user (UserId:{UserId})", entryId, userId);
 
             if (quality < _sm2.Value.MinQuality || quality > _sm2.Value.MaxQuality)
             {

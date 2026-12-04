@@ -33,8 +33,9 @@ namespace Mnemo
         public void ConfigureServices(IServiceCollection services)
         {
             // Configurations
-            services.Configure<EnrichmentOptions>(Configuration.GetSection("EnrichmentOptions"));
+            services.Configure<SignatureOptions>(Configuration.GetSection("SignatureOptions"));
             services.Configure<RepetitionOptions>(Configuration.GetSection("RepetitionOptions"));
+            services.Configure<EnrichmentOptions>(Configuration.GetSection("EnrichmentOptions"));
             services.Configure<SchedulerOptions>(Configuration.GetSection("SchedulerOptions"));
             services.Configure<BalancerOptions>(Configuration.GetSection("BalancerOptions"));
 
@@ -112,6 +113,8 @@ namespace Mnemo
             services.AddScoped<GlossaryLinkQueries>();
 
             // DI Services
+            services.AddSingleton<SignatureService>();
+
             services.AddScoped<QualityRateService>();
             services.AddScoped<SimilarityRateService>();
             services.AddScoped<RepetitionOrchestatorService>();

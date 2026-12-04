@@ -25,6 +25,7 @@ namespace Mnemo.Services.RepetitionService
         private readonly IMapper _mapper;
         private readonly IValidator<AcceptTaskRequest> _acceptValidator;
         private readonly AppDbContext _context;
+        private readonly SignatureService _signatureService;
         private readonly SchedulerService _schedulerService;
         private readonly GenerationTaskService _generationService;
         private readonly GlossaryEntryQueries _entryQueries;
@@ -35,6 +36,7 @@ namespace Mnemo.Services.RepetitionService
             IMapper mapper,
             IValidator<AcceptTaskRequest> acceptValidator,
             AppDbContext context,
+            SignatureService signatureService,
             SchedulerService schedulerService,
             GenerationTaskService generationService,
             GlossaryEntryQueries entryQueries)
@@ -43,6 +45,7 @@ namespace Mnemo.Services.RepetitionService
             _mapper = mapper;
             _acceptValidator = acceptValidator;
             _context = context;
+            _signatureService = signatureService;
             _schedulerService = schedulerService;
             _generationService = generationService;
             _entryQueries = entryQueries;
@@ -51,14 +54,14 @@ namespace Mnemo.Services.RepetitionService
 
         public async Task<RequestResult<List<TaskResponse>>> CreateTasksAsync(int userId)
         {
-            var queue = await _schedulerService
+            var queuing = await _schedulerService
                 .GetEntriesQueueAsync(userId);
+    
+            if (!queuing.IsSuccess || (queuing.Value == null || queuing.Value.Count == 0))
+                return RequestResult<List<TaskResponse>>.Failure(queuing.ErrorCode ?? ErrorCode.EntryNotFound);
 
-            if (!queue.IsSuccess)
-                return RequestResult<List<TaskResponse>>.Failure(queue.ErrorCode ?? ErrorCode.EntryNotFound);
 
-
-            var entries = queue.Value;
+            var entries = queuing.Value;
             var responses = new List<TaskResponse>();
             long timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -69,7 +72,7 @@ namespace Mnemo.Services.RepetitionService
 
                 var payload = new TaskPayload(Guid.NewGuid(), entry.Id, ((int)task.GetTaskType()), timestamp);
                 taskResponse.Payload = payload;
-                taskResponse.Signature = ToSignature(userId, payload);
+                taskResponse.Signature = _signatureService.CreateSignature(userId, payload);
 
                 responses.Add(taskResponse);
             }
@@ -93,9 +96,7 @@ namespace Mnemo.Services.RepetitionService
                 return RequestResult<bool>.Failure(ErrorCode.InvalidData);
             }
 
-            var hash = ToHashBytes(userId, request.Payload);
-
-            if (!IsValidSignature(hash, request.Signature))
+            if (!_signatureService.IsValidSignature(userId, request.Payload, request.Signature))
                 return RequestResult<bool>.Failure(ErrorCode.InvalidData);
 
 
@@ -108,42 +109,6 @@ namespace Mnemo.Services.RepetitionService
             await _schedulerService.CreateOrUpdateStateAsync(userId, entry.Id, quality);
 
             return RequestResult<bool>.Success(true);
-        }
-
-
-        private byte[] ToHashBytes(int userId, TaskPayload payload)
-        {
-            string str = FormattableString.Invariant($"{userId}:{payload.Nonce}:{payload.EntryId}:{payload.TaskTypeInt}:{payload.Timestamp}");
-
-            byte[] keyBytes = Encoding.UTF8.GetBytes("SECRET_KEY");
-            byte[] payloadBytes = Encoding.UTF8.GetBytes(str);
-
-            byte[] hash = HMACSHA256.HashData(keyBytes, payloadBytes);
-            return hash;
-        }
-
-        private string ToSignature(int userId, TaskPayload payload)
-        {
-            var hash = ToHashBytes(userId, payload);
-            return Convert.ToHexString(hash).ToLowerInvariant();
-        }
-
-        private bool IsValidSignature(byte[] expectedHash, string recievedHex)
-        {
-            if (string.IsNullOrWhiteSpace(recievedHex))
-                return false;
-
-            byte[] receivedHash;
-            try
-            {
-                receivedHash = Convert.FromHexString(recievedHex);
-            }
-            catch (FormatException)
-            {
-                return false;
-            }
-
-            return CryptographicOperations.FixedTimeEquals(expectedHash, receivedHash);
         }
     }
 }
