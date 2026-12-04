@@ -35,7 +35,8 @@ namespace Mnemo
             // Configurations
             services.Configure<EnrichmentOptions>(Configuration.GetSection("EnrichmentOptions"));
             services.Configure<RepetitionOptions>(Configuration.GetSection("RepetitionOptions"));
-            services.Configure<SchedulerOptions>(Configuration.GetSection("SM2Options"));
+            services.Configure<SchedulerOptions>(Configuration.GetSection("SchedulerOptions"));
+            services.Configure<BalancerOptions>(Configuration.GetSection("BalancerOptions"));
 
             // Add MemoryCache
             services.AddMemoryCache();
@@ -119,7 +120,6 @@ namespace Mnemo
 
             services.AddScoped<EntryManagementService>();
             services.AddScoped<GlossaryManagementService>();
-            services.AddScoped<StateManagementService>();
             services.AddScoped<UserManagementService>();
 
             // DI Enrichment

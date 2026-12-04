@@ -103,6 +103,9 @@ namespace Mnemo.Services.RepetitionService
 
             //var similarity = _similarityService.Calc(task);
             //var quality = _qulityService(request.Metrics, similarity);
+            var quality = 4;
+
+            await _schedulerService.CreateOrUpdateStateAsync(userId, entry.Id, quality);
 
             return RequestResult<bool>.Success(true);
         }
@@ -112,21 +115,17 @@ namespace Mnemo.Services.RepetitionService
         {
             string str = FormattableString.Invariant($"{userId}:{payload.Nonce}:{payload.EntryId}:{payload.TaskTypeInt}:{payload.Timestamp}");
 
-            Console.WriteLine(str);
-
             byte[] keyBytes = Encoding.UTF8.GetBytes("SECRET_KEY");
             byte[] payloadBytes = Encoding.UTF8.GetBytes(str);
 
             byte[] hash = HMACSHA256.HashData(keyBytes, payloadBytes);
-            Console.WriteLine(Convert.ToHexString(hash).ToLowerInvariant());
-            Console.WriteLine();
             return hash;
         }
 
         private string ToSignature(int userId, TaskPayload payload)
         {
-            var hashBytes = ToHashBytes(userId, payload);
-            return Convert.ToHexString(hashBytes).ToLowerInvariant();
+            var hash = ToHashBytes(userId, payload);
+            return Convert.ToHexString(hash).ToLowerInvariant();
         }
 
         private bool IsValidSignature(byte[] expectedHash, string recievedHex)
