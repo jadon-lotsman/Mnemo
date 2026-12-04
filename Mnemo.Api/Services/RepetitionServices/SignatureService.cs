@@ -7,9 +7,9 @@ using System.Text;
 
 namespace Mnemo.Services.RepetitionServices
 {
-    public class SignatureService(IOptions<SignatureOptions> sgnOpt)
+    public class SignatureService(IOptions<SignatureOptions> _sgnOpt)
     {
-        private readonly byte[] _keyBytes = Encoding.UTF8.GetBytes(sgnOpt.Value.Key);
+        private readonly byte[] _keyBytes = Encoding.UTF8.GetBytes(_sgnOpt.Value.Key);
 
 
         public string CreateSignature(int userId, TaskPayload payload)
@@ -22,6 +22,11 @@ namespace Mnemo.Services.RepetitionServices
         {
             if (string.IsNullOrWhiteSpace(recievedHex))
                 return false;
+
+
+            if (!IsValidTimestamp(payload.Timestamp))
+                return false;
+
 
             byte[] receivedHash;
             try
@@ -45,6 +50,14 @@ namespace Mnemo.Services.RepetitionServices
             byte[] plBytes = Encoding.UTF8.GetBytes(str);
 
             return HMACSHA256.HashData(_keyBytes, plBytes);
+        }
+
+        private bool IsValidTimestamp(long payloadTimestampMs)
+        {
+            long currentMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            long ageMs = currentMs - payloadTimestampMs;
+
+            return ageMs >= -5000 && ageMs <= _sgnOpt.Value.SignatureTtlMs;
         }
     }
 }
