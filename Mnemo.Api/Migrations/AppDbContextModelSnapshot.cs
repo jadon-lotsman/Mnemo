@@ -134,6 +134,36 @@ namespace Mnemo.Migrations
                     b.ToTable("GlossaryLinks");
                 });
 
+            modelBuilder.Entity("Mnemo.Entities.RepetitionLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("EntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QualityRate")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TaskNonce")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TaskType")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("RepetitionLog");
+                });
+
             modelBuilder.Entity("Mnemo.Entities.RepetitionState", b =>
                 {
                     b.Property<int>("Id")
@@ -168,56 +198,6 @@ namespace Mnemo.Migrations
                     b.ToTable("RepetitionStates");
                 });
 
-            modelBuilder.Entity("Mnemo.Entities.RepetitionTask", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("ActionCounter")
-                        .HasColumnType("integer");
-
-                    b.Property<TimeSpan>("ElapsedTime")
-                        .HasColumnType("interval");
-
-                    b.Property<Guid>("EntryId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int?>("EntryPartOfSpeech")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("OrderIndex")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("OwnerId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Prompt")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("UserAnswer")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("task_type")
-                        .IsRequired()
-                        .HasMaxLength(21)
-                        .HasColumnType("character varying(21)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OwnerId");
-
-                    b.ToTable("RepetitionTasks");
-
-                    b.HasDiscriminator<string>("task_type").HasValue("RepetitionTask");
-
-                    b.UseTphMappingStrategy();
-                });
-
             modelBuilder.Entity("Mnemo.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -236,82 +216,6 @@ namespace Mnemo.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
-                });
-
-            modelBuilder.Entity("Mnemo.Entities.OptionRepetitionTask", b =>
-                {
-                    b.HasBaseType("Mnemo.Entities.RepetitionTask");
-
-                    b.Property<string>("CorrectOption")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<List<string>>("Options")
-                        .IsRequired()
-                        .HasColumnType("text[]");
-
-                    b.HasDiscriminator().HasValue("option");
-                });
-
-            modelBuilder.Entity("Mnemo.Entities.SentenceReorderRepetitionTask", b =>
-                {
-                    b.HasBaseType("Mnemo.Entities.RepetitionTask");
-
-                    b.Property<string>("CorrectOrder")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<List<string>>("SentenceParts")
-                        .IsRequired()
-                        .HasColumnType("text[]");
-
-                    b.HasDiscriminator().HasValue("sentence");
-                });
-
-            modelBuilder.Entity("Mnemo.Entities.SyllableReorderRepetitionTask", b =>
-                {
-                    b.HasBaseType("Mnemo.Entities.RepetitionTask");
-
-                    b.Property<string>("CorrectOrder")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<List<string>>("Syllables")
-                        .IsRequired()
-                        .HasColumnType("text[]");
-
-                    b.ToTable("RepetitionTasks", t =>
-                        {
-                            t.Property("CorrectOrder")
-                                .HasColumnName("SyllableReorderRepetitionTask_CorrectOrder");
-                        });
-
-                    b.HasDiscriminator().HasValue("syllable");
-                });
-
-            modelBuilder.Entity("Mnemo.Entities.TextRepetitionTask", b =>
-                {
-                    b.HasBaseType("Mnemo.Entities.RepetitionTask");
-
-                    b.Property<List<string>>("CorrectAnswers")
-                        .IsRequired()
-                        .HasColumnType("text[]");
-
-                    b.HasDiscriminator().HasValue("text");
-                });
-
-            modelBuilder.Entity("Mnemo.Entities.YesOrNoRepetitionTask", b =>
-                {
-                    b.HasBaseType("Mnemo.Entities.RepetitionTask");
-
-                    b.Property<bool>("CorrectYesOrNo")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Option")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasDiscriminator().HasValue("yesorno");
                 });
 
             modelBuilder.Entity("Mnemo.Entities.Glossary", b =>
@@ -355,6 +259,17 @@ namespace Mnemo.Migrations
                     b.Navigation("Glossary");
                 });
 
+            modelBuilder.Entity("Mnemo.Entities.RepetitionLog", b =>
+                {
+                    b.HasOne("Mnemo.Entities.User", "Owner")
+                        .WithMany("RepetitionLogs")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
+                });
+
             modelBuilder.Entity("Mnemo.Entities.RepetitionState", b =>
                 {
                     b.HasOne("Mnemo.Entities.GlossaryEntry", "Entry")
@@ -364,17 +279,6 @@ namespace Mnemo.Migrations
                         .IsRequired();
 
                     b.Navigation("Entry");
-                });
-
-            modelBuilder.Entity("Mnemo.Entities.RepetitionTask", b =>
-                {
-                    b.HasOne("Mnemo.Entities.User", "Owner")
-                        .WithMany("RepetitionTasks")
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("Mnemo.Entities.Glossary", b =>
@@ -393,7 +297,7 @@ namespace Mnemo.Migrations
                 {
                     b.Navigation("Glossaries");
 
-                    b.Navigation("RepetitionTasks");
+                    b.Navigation("RepetitionLogs");
                 });
 #pragma warning restore 612, 618
         }

@@ -17,10 +17,10 @@ namespace Mnemo.Shared.Extensions
 
             foreach (var item in items)
             {
-                var validationResult = await validator.ValidateAsync(item);
-                if (!validationResult.IsValid)
+                var validation = await validator.ValidateAsync(item);
+                if (!validation.IsValid)
                 {
-                    var messages = string.Join("; ", validationResult.Errors.Select(e => e.ErrorMessage));
+                    var messages = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage));
                     logger?.LogWarning("Validation failed for item (Type:'{ItemType}'): {Messages}", typeof(T).Name, messages);
                     results.Add(RequestResult<T>.Failure(ErrorCode.InvalidData, messages));
                 }

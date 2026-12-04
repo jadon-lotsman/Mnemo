@@ -22,14 +22,5 @@ namespace Mnemo.Infrastructure.Queries
         // Getters
         public async Task<RepetitionState?> GetByEntryIdAsync(int userId, Guid entryId)
             => await GetByUserIdQuery(userId).FirstOrDefaultAsync(s => s.EntryId == entryId);
-
-        public async Task<Dictionary<int, RepetitionState>> GetDictByEntryIdsAsync(int userId, IEnumerable<Guid> ids)
-        {
-            var list = await GetByUserIdQuery(userId)
-                .Where(s => ids.Contains(s.EntryId))
-                .ToListAsync();
-
-            return list.ToDictionary(s => s.Id);
-        }
     }
 }

@@ -8,11 +8,13 @@ using Mnemo.Infrastructure.Queries;
 using Mnemo.Services.EnrichmentService;
 using Mnemo.Services.EnrichmentService.ExternalDictionaries;
 using Mnemo.Services.EntityManagementServices;
+using Mnemo.Services.Options;
 using Mnemo.Services.RepetitionService;
-using Mnemo.Services.RepetitionService.Factories;
 using Mnemo.Services.RepetitionService.Providers.DistractorProviders;
 using Mnemo.Services.RepetitionService.Providers.TaskTypeProviders;
-using Mnemo.Services.RepetitionService.Strategies;
+using Mnemo.Services.RepetitionService.RateServices;
+using Mnemo.Services.RepetitionServices;
+using Mnemo.Services.SchedulerServices;
 using System.Text;
 
 namespace Mnemo
@@ -31,9 +33,11 @@ namespace Mnemo
         public void ConfigureServices(IServiceCollection services)
         {
             // Configurations
-            services.Configure<EnrichmentOptions>(Configuration.GetSection("EnrichmentOptions"));
+            services.Configure<SignatureOptions>(Configuration.GetSection("SignatureOptions"));
             services.Configure<RepetitionOptions>(Configuration.GetSection("RepetitionOptions"));
-            services.Configure<SM2Options>(Configuration.GetSection("SM2Options"));
+            services.Configure<EnrichmentOptions>(Configuration.GetSection("EnrichmentOptions"));
+            services.Configure<SchedulerOptions>(Configuration.GetSection("SchedulerOptions"));
+            services.Configure<BalancerOptions>(Configuration.GetSection("BalancerOptions"));
 
             // Add MemoryCache
             services.AddMemoryCache();
@@ -103,19 +107,23 @@ namespace Mnemo
 
             // DI Queries
             services.AddScoped<UserQueries>();
-            services.AddScoped<TaskQueries>();
             services.AddScoped<StateQueries>();
             services.AddScoped<GlossaryQueries>();
             services.AddScoped<GlossaryEntryQueries>();
             services.AddScoped<GlossaryLinkQueries>();
 
             // DI Services
-            services.AddScoped<UserManagementService>();
-            services.AddScoped<RepetitionTaskService>();
-            services.AddScoped<StateManagementService>();
-            services.AddScoped<QualityCalculationService>();
+            services.AddSingleton<SignatureService>();
+
+            services.AddScoped<QualityRateService>();
+            services.AddScoped<SimilarityRateService>();
+            services.AddScoped<RepetitionOrchestatorService>();
+            services.AddScoped<SchedulerService>();
+            services.AddScoped<GenerationTaskService>();
+
             services.AddScoped<EntryManagementService>();
             services.AddScoped<GlossaryManagementService>();
+            services.AddScoped<UserManagementService>();
 
             // DI Enrichment
             services.AddHttpClient<IExternalDictionary, FreeDictionaryApi>();
@@ -130,12 +138,8 @@ namespace Mnemo
             services.AddScoped<IDistractorProvider, CompositeDistractorProvider>();
 
             // DI Task Factory
-            services.AddScoped<ITaskTypeProvider, WeightTaskTypeProvider>();
-            services.AddScoped<RepetitionTaskFactory>();
-
-            // DI Task Strategies
-            services.AddScoped<FastRepetitionTaskStrategy>();
-            services.AddScoped<PlannedRepetitionTaskStrategy>();
+            services.AddScoped<ITaskTypeProvider, FixedOrderTaskTypeProvider>();
+            services.AddScoped<GenerationTaskService>();
 
             // Use Controllers
             services.AddControllers();

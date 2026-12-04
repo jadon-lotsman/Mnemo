@@ -6,6 +6,7 @@
         {
             // BadRequest
             ErrorCode.InvalidData       => StatusCodes.Status400BadRequest,
+            ErrorCode.InvalidSignature  => StatusCodes.Status400BadRequest,
             ErrorCode.InvalidPassword   => StatusCodes.Status400BadRequest,
             // NotFound
             ErrorCode.UserNotFound          => StatusCodes.Status404NotFound,

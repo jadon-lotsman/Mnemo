@@ -12,7 +12,7 @@ using Mnemo.Infrastructure;
 using Mnemo.Infrastructure.Queries;
 using Mnemo.Infrastructure.RequestResults;
 using Mnemo.Infrastructure.RequestResults.ErrorCodes;
-using Mnemo.Services.RepetitionService;
+using Mnemo.Services.Options;
 using Mnemo.Shared;
 using Mnemo.Shared.Enums;
 using Mnemo.Shared.Extensions;
@@ -27,7 +27,7 @@ namespace Mnemo.Services.EntityManagementServices
         private readonly IValidator<CreateEntryRequest> _createValidator;
         private readonly IValidator<PatchEntryRequest> _patchValidator;
         private readonly IMapper _mapper;
-        private readonly IOptions<SM2Options> _sm2;
+        private readonly IOptions<SchedulerOptions> _sm2;
         private readonly AppDbContext _context;
         private readonly UserQueries _accountQueries;
         private readonly GlossaryQueries _glossaryQueries;
@@ -40,7 +40,7 @@ namespace Mnemo.Services.EntityManagementServices
             IValidator<CreateEntryRequest> createValidator,
             IValidator<PatchEntryRequest> patchValidator,
             IMapper mapper,
-            IOptions<SM2Options> sm2,
+            IOptions<SchedulerOptions> sm2,
             AppDbContext context,
             UserQueries accountQueries,
             GlossaryQueries vocabularyQueries,
@@ -237,12 +237,6 @@ namespace Mnemo.Services.EntityManagementServices
                 else
                 {
                     entry.OwnerId = userId;
-                    entry.RepetitionState = new RepetitionState()
-                    {
-                        EasinessFactor = _sm2.Value.InitEF,
-                        RepetitionInterval = _sm2.Value.MinInterval
-                    };
-
                     results.Add(RequestResult<GlossaryEntry>.Success(entry));
                 }
             }
@@ -319,11 +313,11 @@ namespace Mnemo.Services.EntityManagementServices
                 return RequestResult<GlossaryEntry>.Failure(ErrorCode.GlossaryNotFound);
             }
 
-            var validationResult = await _patchValidator.ValidateAsync(request);
-            if (!validationResult.IsValid)
+            var validation = await _patchValidator.ValidateAsync(request);
+            if (!validation.IsValid)
             {
-                var messages = string.Join("; ", validationResult.Errors.Select(e => e.ErrorMessage));
-                _logger.LogWarning("PatchEntryRequest (EntryId:{EntryId}) is not valid: {messages}", entryId, messages);
+                var messages = string.Join("; ", validation.Errors.Select(e => e.ErrorMessage));
+                _logger.LogWarning("{RequestTypeName} (EntryId:{EntryId}) is not valid: {messages}", request.GetType().Name, entryId, messages);
                 return RequestResult<GlossaryEntry>.Failure(ErrorCode.InvalidData, string.Join("; ", messages));
             }
 
