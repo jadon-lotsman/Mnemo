@@ -4,6 +4,7 @@
     {
         // BadRequest
         InvalidData,
+        InvalidSignature,
         InvalidPassword,
 
         // NotFound

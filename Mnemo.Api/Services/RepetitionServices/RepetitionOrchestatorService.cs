@@ -97,7 +97,7 @@ namespace Mnemo.Services.RepetitionService
             }
 
             if (!_signatureService.IsValidSignature(userId, request.Payload, request.Signature))
-                return RequestResult<bool>.Failure(ErrorCode.InvalidData);
+                return RequestResult<bool>.Failure(ErrorCode.InvalidSignature);
 
 
             var task = await _generationService.RestoreTask(entry, (TaskType)request.Payload.TaskTypeInt);
