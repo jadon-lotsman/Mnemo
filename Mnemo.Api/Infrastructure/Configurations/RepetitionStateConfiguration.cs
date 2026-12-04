@@ -8,7 +8,8 @@ namespace Mnemo.Infrastructure.Configurations
     {
         public void Configure(EntityTypeBuilder<RepetitionState> builder)
         {
-            
+            builder.HasIndex(r => r.EntryId)
+                   .IsUnique();
         }
     }
 }
