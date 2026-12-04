@@ -55,6 +55,7 @@ namespace Mnemo.Services.SchedulerServices
                     : e.RepetitionState.NextRepetitionAt)
                 .ThenBy(e => e.Id)
                 .Take(5)
+                .Include(e => e.RepetitionState)
                 .ToListAsync();
 
             return RequestResult<List<GlossaryEntry>>.Success(entries);
@@ -84,10 +85,12 @@ namespace Mnemo.Services.SchedulerServices
                 {
                     currentState = new RepetitionState()
                     {
-                        EntryId             = entryId,
-                        EasinessFactor      = _sm2.Value.InitEF,
-                        RepetitionInterval  = _sm2.Value.MinInterval
+                        EntryId = entryId,
+                        EasinessFactor = _sm2.Value.InitEF,
+                        RepetitionInterval = _sm2.Value.MinInterval
                     };
+
+                    await _context.RepetitionStates.AddAsync(currentState);
                 }
             }
 
@@ -112,7 +115,9 @@ namespace Mnemo.Services.SchedulerServices
             }
 
             await _context.SaveChangesAsync();
-            _logger.LogInformation("Successfully {IfNullStr}updated state for entry (EntryId:{EntryId}) from user (UserId:{UserId})", wasNull ? "created and " : "", entryId, userId);
+
+            var operation = wasNull ? "created" : "updated";
+            _logger.LogInformation("Successfully {Operation} state for entry (EntryId:{EntryId}) from user (UserId:{UserId})", operation, entryId, userId);
 
             return RequestResult<bool>.Success(true);
         }

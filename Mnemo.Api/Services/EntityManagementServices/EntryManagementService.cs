@@ -237,12 +237,6 @@ namespace Mnemo.Services.EntityManagementServices
                 else
                 {
                     entry.OwnerId = userId;
-                    entry.RepetitionState = new RepetitionState()
-                    {
-                        EasinessFactor = _sm2.Value.InitEF,
-                        RepetitionInterval = _sm2.Value.MinInterval
-                    };
-
                     results.Add(RequestResult<GlossaryEntry>.Success(entry));
                 }
             }

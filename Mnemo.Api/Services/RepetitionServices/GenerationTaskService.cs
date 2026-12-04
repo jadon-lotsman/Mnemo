@@ -28,9 +28,9 @@ namespace Mnemo.Services.RepetitionServices
         public async Task<TaskObject> RestoreTask(GlossaryEntry entry, TaskType taskType) =>
             taskType switch
             {
-                TaskType.Flashcard => await CreateFlashcardTask(entry),
-                TaskType.TextInput => await CreateTextInputTask(entry),
-                TaskType.SingleChoice => await CreateSingleChoiceTask(entry),
+                TaskType.Flashcard      => await CreateFlashcardTask(entry),
+                TaskType.TextInput      => await CreateTextInputTask(entry),
+                TaskType.SingleChoice   => await CreateSingleChoiceTask(entry),
                 _ => throw new NotImplementedException(),
             };
 
